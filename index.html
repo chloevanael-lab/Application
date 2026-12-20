@@ -1264,3 +1264,36 @@ initSwatches();
 buildAvatarBody();
 buildCloset3D();
 animate();
+  // Exemple : Tissu réaliste (Blazer, jupe plissée, béret)
+const fabricMaterial = new THREE.MeshPhysicalMaterial({
+  color: 0xe6c7e6,
+  roughness: 0.88,      // Mat, pas brillant comme du plastique
+  metalness: 0.0,
+  sheen: 1.0,           // Effet micro-fibres / velours sur les bords
+  sheenRoughness: 0.5,
+  sheenColor: new THREE.Color(0xffffff)
+});
+
+// Exemple : Chaussures vernies (Mary Janes)
+const leatherMaterial = new THREE.MeshPhysicalMaterial({
+  color: 0xffffff,
+  roughness: 0.25,
+  metalness: 0.05,
+  clearcoat: 0.8,       // Couche de vernis brillant par-dessus
+  clearcoatRoughness: 0.15
+});
+
+// Exemple : Peau de l'avatar (douce, légèrement satinée)
+const skinMaterial = new THREE.MeshPhysicalMaterial({
+  color: 0xf5d6c6,
+  roughness: 0.55,
+  metalness: 0.0,
+  sheen: 0.2
+});
+
+// Exemple : Portants / cintres métalliques chromés
+const chromeMaterial = new THREE.MeshStandardMaterial({
+  color: 0xdddddd,
+  roughness: 0.15,
+  metalness: 0.95
+});
