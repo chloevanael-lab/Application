@@ -75,6 +75,7 @@
       background-clip: text;
       color: transparent;
     }
+
     .pill-action {
       background: #ffe4ef;
       color: var(--primary);
@@ -189,13 +190,18 @@
       box-shadow: 0 6px 18px rgba(255, 107, 157, 0.35);
     }
 
-    .modal-backdrop {
+    /* Correction de la classe .modal pour correspondre au HTML */
+    .modal {
       display: none;
       position: fixed; inset: 0;
       background: rgba(45, 27, 54, 0.45);
       backdrop-filter: blur(6px);
       justify-content: center; align-items: center;
       padding: 16px; z-index: 50;
+    }
+
+    .modal.active {
+      display: flex;
     }
 
     .modal-card {
@@ -209,49 +215,37 @@
       box-shadow: 0 20px 40px rgba(0,0,0,0.18);
     }
 
-    .form-group { text-align: left; margin-bottom: 11px; }
-    .form-group label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 4px; color: var(--text-muted); }
-
-    .input-pill {
+    .modal-card h2 { margin-top: 0; font-size: 20px; }
+    .modal-card h3 { font-size: 13px; color: var(--text-muted); margin: 12px 0 6px; text-align: left; }
+    .modal-card label { display: block; font-size: 12px; font-weight: 700; margin: 10px 0 4px; color: var(--text-muted); text-align: left; }
+    .modal-card select, .modal-card input[type="text"], .modal-card input[type="color"] {
       width: 100%;
-      padding: 10px 14px;
+      padding: 9px 14px;
       border-radius: var(--radius-pill);
       border: 2px solid #fce7f3;
       font-family: 'Quicksand', sans-serif;
       font-size: 13px;
+      outline: none;
+    }
+    .modal-card input[type="color"] { height: 42px; padding: 4px; cursor: pointer; }
+
+    .modal-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 16px;
     }
 
-    .swatches { display: flex; gap: 8px; flex-wrap: wrap; }
+    .swatches { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
 
     .swatch {
       width: 30px; height: 30px;
       border-radius: 50%;
       border: 2px solid #fff;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.18);
       cursor: pointer;
+      transition: transform 0.15s;
     }
-    .fav-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin: 8px 0;
-      padding: 10px;
-      border: 1.5px solid #fce7f3;
-      border-radius: 16px;
-      text-align: left;
-    }
-    .favorite-summary {
-      margin-top: 4px;
-      color: var(--text-muted);
-      font-size: 12px;
-    }
-
-    #newPhoto {
-      opacity: 0.6;
-      color: var(--secondary);
-      background-image: radial-gradient(circle, #0d99ff 0%, var(--secondary) 46%, #8b5cf6 100%);
-    }
+    .swatch.selected { transform: scale(1.18); border: 2.5px solid var(--primary); }
 
     .fav-item {
       background: #fff5f9;
@@ -324,103 +318,251 @@
         <div class="mini-slot-name" id="selBottomName">-</div>
       </div>
       <div class="mini-slot">
-        <button class="del-mini" onclick="deleteSelected('shoes')">×</button>
-        <div class="mini-slot-label">👠 Chaussures</div>
-        <div class="mini-slot-name" id="selShoesName">-</div>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dressing 3D - Cher's Closet</title>
+  <script src="https://cloudflare.com"></script>
+  <script src="https://jsdelivr.net"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body {
+      overflow: hidden;
+      background: linear-gradient(135deg, #fce7f3 0%, #fbcfe8 50%, #f5d0fe 100%);
+      transition: background 0.5s ease;
+    }
+    body.theme-night { background: linear-gradient(135deg, #1e1b4b 0%, #311042 100%); }
+    body.theme-day { background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%); }
+    #canvas-container { width: 100vw; height: 100vh; display: block; }
+
+    /* Barre supérieure */
+    .top-bar {
+      position: fixed; top: 16px; left: 16px; right: 16px;
+      display: flex; justify-content: space-between; align-items: center;
+      pointer-events: none; z-index: 10;
+    }
+    .glass-pill {
+      pointer-events: auto;
+      background: rgba(255, 255, 255, 0.78);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      border-radius: 999px;
+      padding: 8px 16px;
+      display: flex; gap: 10px; align-items: center;
+      box-shadow: 0 8px 24px rgba(244, 114, 182, 0.18);
+    }
+    button {
+      border: none; cursor: pointer; font-weight: 600;
+      border-radius: 999px; padding: 8px 14px; font-size: 13px;
+      background: #fff; color: #be185d;
+      transition: transform 0.15s, background 0.2s;
+    }
+    button:hover { transform: translateY(-1px); background: #fdf2f8; }
+    .btn-pink { background: linear-gradient(135deg, #f472b6, #ec4899); color: #fff; }
+    .btn-pink:hover { background: linear-gradient(135deg, #ec4899, #db2777); }
+
+    /* Dock inférieur */
+    .bottom-dock {
+      position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(14px);
+      border-radius: 24px; padding: 12px 20px;
+      display: flex; gap: 14px; align-items: center; flex-wrap: wrap; justify-content: center;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
+      z-index: 10; max-width: 95vw;
+    }
+    .slot { font-size: 12px; color: #475569; text-align: center; min-width: 90px; }
+    .slot strong { display: block; color: #be185d; font-size: 13px; }
+
+    /* Tooltip survol 3D */
+    #hoverTooltip {
+      position: fixed; display: none; pointer-events: none;
+      background: rgba(30, 27, 45, 0.88); color: #fff;
+      padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 600;
+      transform: translate(12px, -50%); z-index: 20;
+    }
+
+    /* Modales */
+    .modal {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45);
+      backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center;
+      z-index: 50; padding: 16px;
+    }
+    .modal.active { display: flex; }
+    .modal-card {
+      background: #fff; border-radius: 24px; padding: 24px;
+      width: 100%; max-width: 420px; max-height: 90vh; overflow-y: auto;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+    }
+    .modal-card h2 { color: #be185d; margin-bottom: 14px; font-size: 20px; }
+    .form-group { margin-bottom: 12px; }
+    .form-group label { display: block; font-size: 13px; font-weight: 600; color: #334155; margin-bottom: 4px; }
+    .form-group input, .form-group select {
+      width: 100%; padding: 8px 12px; border-radius: 12px; border: 1px solid #cbd5e1; font-size: 14px;
+    }
+    .swatches { display: flex; gap: 8px; flex-wrap: wrap; }
+    .swatch {
+      width: 28px; height: 28px; border-radius: 50%; cursor: pointer;
+      border: 2px solid transparent; transition: transform 0.15s;
+    }
+    .swatch.selected { border-color: #be185d; transform: scale(1.15); }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px; }
+    .fav-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 10px; border-bottom: 1px solid #f1f5f9;
+    }
+    .fav-title { font-weight: 700; color: #be185d; font-size: 14px; }
+    .fav-sub { font-size: 12px; color: #64748b; }
+    .pill-action { background: #fce7f3; color: #be185d; padding: 6px 12px; }
+    .pill-action.gray { background: #f1f5f9; color: #475569; }
+  </style>
+</head>
+<body>
+
+  <div id="canvas-container"></div>
+  <div id="hoverTooltip"></div>
+
+  <!-- Barre haute -->
+  <div class="top-bar">
+    <div class="glass-pill">
+      <button onclick="openModal('avatarModal')">🧑 Mannequin</button>
+      <button onclick="openModal('addModal')">➕ Ajouter</button>
+      <button onclick="openFavsModal()">⭐ Favoris (<span id="favCount">0</span>)</button>
+    </div>
+    <div class="glass-pill">
+      <button onclick="cycleLighting()">💡 Ambiance</button>
+      <button onclick="takeSnapshot()">📸 Photo</button>
+      <button onclick="resetWardrobe()">🔄 Reset</button>
+    </div>
+  </div>
+
+  <!-- Dock bas -->
+  <div class="bottom-dock">
+    <div class="slot">🎀 Accessoire <strong id="selAccName">-</strong></div>
+    <div class="slot">👚 Haut <strong id="selTopName">-</strong></div>
+    <div class="slot">🧥 Veste <strong id="selJacketName">-</strong></div>
+    <div class="slot">👗 Bas <strong id="selBottomName">-</strong></div>
+    <div class="slot">👠 Chaussures <strong id="selShoesName">-</strong></div>
+    <button onclick="shuffleOutfit()">🎲 Mix</button>
+    <button onclick="saveCurrentFavorite()">❤️ Sauver</button>
+    <button class="btn-pink" onclick="dressMe()">💖 Dress Me!</button>
+  </div>
+
+  <!-- Modale Photo -->
+  <div id="photoModal" class="modal">
+    <div class="modal-card" style="text-align:center;">
+      <h2>Look du jour 📸✨</h2>
+      <img id="snapshotPreview" style="width:100%; border-radius:16px; margin-bottom:14px;" alt="Look" />
+      <div class="modal-actions" style="justify-content:center;">
+        <button onclick="closeModal('photoModal')">Fermer</button>
+        <a id="downloadPhotoBtn" download="mon-look-3d.png"><button class="btn-pink">Télécharger 💖</button></a>
       </div>
     </div>
-    <div class="dock-actions">
-      <button class="btn btn-shuffle" onclick="shuffleOutfit()">🎲 Mix</button>
-      <button class="btn btn-fav" onclick="saveCurrentFavorite()">❤️ Sauver</button>
-      <button class="btn btn-match" onclick="dressMe()">💖 Dress Me!</button>
-    </div>
   </div>
 
-  <div class="modal-backdrop" id="photoModal">
-    <div class="modal-card">
-      <h2>Look du jour 📸✨</h2>
-      <img id="snapshotPreview" alt="Aperçu du mannequin">
-      <button class="btn btn-fav" onclick="closeModal('photoModal')">Fermer</button>
-      <a class="btn btn-match" id="downloadPhotoBtn" download="cher-look.png">Télécharger 💖</a>
-    </div>
-  </div>
-
-  <div class="modal-backdrop" id="avatarModal">
+  <!-- Modale Mannequin -->
+  <div id="avatarModal" class="modal">
     <div class="modal-card">
       <h2>Mon Mannequin 3D 🧑✨</h2>
-      <label class="pill-action blue" for="avatarFaceInput">📸 Photo de mon visage</label>
-      <input id="avatarFaceInput" type="file" accept="image/*" onchange="uploadAvatarFace(event)" hidden>
-      <button id="clearFaceBtn" class="pill-action gray" onclick="clearAvatarFace()" style="display:none">Retirer la photo</button>
-
-      <h3>Carnation de peau</h3>
-      <div class="swatches" id="skinSwatches"></div>
-      <h3>Couleur des cheveux</h3>
-      <div class="swatches" id="hairSwatches"></div>
-      <h3>Coupe de cheveux</h3>
-      <select id="avatarHairStyle" onchange="updateAvatarFromUI()">
-        <option value="long">Cheveux longs lisses</option>
-        <option value="bob">Carré cute (Bob)</option>
-        <option value="bun">Chignon haut (Bun)</option>
-        <option value="short">Coupe courte</option>
-      </select>
-      <h3>Couleur des yeux</h3>
-      <div class="swatches" id="eyeSwatches"></div>
-      <button class="btn btn-match" onclick="closeModal('avatarModal')">Valider mon mannequin 💖</button>
+      <div class="form-group">
+        <label>📸 Photo de mon visage</label>
+        <input type="file" accept="image/*" onchange="uploadAvatarFace(event)" />
+        <button id="clearFaceBtn" onclick="clearAvatarFace()" style="margin-top:6px; display:none;">Retirer</button>
+      </div>
+      <div class="form-group">
+        <label>Carnation de peau</label>
+        <div id="skinSwatches" class="swatches"></div>
+      </div>
+      <div class="form-group">
+        <label>Couleur des cheveux</label>
+        <div id="hairSwatches" class="swatches"></div>
+      </div>
+      <div class="form-group">
+        <label>Coupe de cheveux</label>
+        <select id="avatarHairStyle" onchange="updateAvatarFromUI()">
+          <option value="long">Cheveux longs lisses</option>
+          <option value="bob">Carré cute (Bob)</option>
+          <option value="bun">Chignon haut (Bun)</option>
+          <option value="short">Coupe courte</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Couleur des yeux</label>
+        <div id="eyeSwatches" class="swatches"></div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-pink" onclick="closeModal('avatarModal')">Valider mon mannequin 💖</button>
+      </div>
     </div>
   </div>
 
-  <div class="modal-backdrop" id="favsModal">
-    <div class=class="modal"-card">
+  <!-- Modale Favoris -->
+  <div id="favsModal" class="modal">
+    <div class="modal-card">
       <h2>Mes Tenues Favorites ⭐</h2>
       <div id="favsListContainer"></div>
-      <button class="btn btn-fav" onclick="closeModal('favsModal')">Fermer</button>
+      <div class="modal-actions">
+        <button onclick="closeModal('favsModal')">Fermer</button>
+      </div>
     </div>
   </div>
 
-  <div class="modal-backdrop" id="verdictModal">
-    <div class=class="modal"-card">
-      <div id="vEmoji" style="font-size:48px">💖</div>
+  <!-- Modale Verdict Dress Me -->
+  <div id="verdictModal" class="modal">
+    <div class="modal-card" style="text-align:center;">
+      <div id="vEmoji" style="font-size:48px; margin-bottom:8px;">💖</div>
       <h2 id="vTitle">Totally Iconic!</h2>
-      <p id="vDesc"></p>
-      <button class="btn btn-match" onclick="closeModal('verdictModal')">C'est parti ✨</button>
+      <p id="vDesc" style="color:#475569; margin-bottom:16px;"></p>
+      <button class="btn-pink" onclick="closeModal('verdictModal')">C'est parti ✨</button>
     </div>
   </div>
 
-  <div class="modal-backdrop" id="addModal">
+  <!-- Modale Ajouter Vêtement -->
+  <div id="addModal" class="modal">
     <div class="modal-card">
       <h2>Ajouter au dressing 3D 🌸</h2>
-      <label for="newCat">Catégorie</label>
-      <select id="newCat">
-        <option value="acc">Accessoire (Béret / Nœud / Lunettes)</option>
-        <option value="top">Haut (Top / Pull)</option>
-        <option value="jacket">Veste (Blazer / Cardigan)</option>
-        <option value="bottom">Bas (Jupe / Pantalon)</option>
-        <option value="shoes">Chaussures</option>
-      </select>
-      <label for="newName">Nom du vêtement</label>
-      <input id="newName" type="text">
-      <label for="newColor">Couleur du tissu</label>
-      <input id="newColor" type="color" value="#f472b6">
-      <label for="newPattern">Texture / Motif</label>
-      <select id="newPattern">
-        <option value="plaid">Écossais Clueless</option>
-        <option value="knit">Maille Tricot Douce</option>
-        <option value="satin">Satin Brillant</option>
-      </select>
-      <label for="newStyle">Style</label>
-      <select id="newStyle">
-        <option value="cute">Cute / Preppy</option>
-        <option value="chic">Chic / Soirée</option>
-        <option value="casual">Casual / Détente</option>
-      </select>
-      <label for="newPhoto">Photo (optionnel)</label>
-      <input id="newPhoto" type="file" accept="image/*">
-      <button class="btn btn-fav" onclick="closeModal('addModal')">Annuler</button>
-      <button class="btn btn-match" onclick="saveNewItem()">Accrocher 💖</button>
-    </div>
-  </div>
+      <div class="form-group">
+        <label>Catégorie</label>
+        <select id="newCat">
+          <option value="acc">Accessoire (Béret / Nœud / Lunettes)</option>
+          <option value="top">Haut (Top / Pull)</option>
+          <option value="jacket">Veste (Blazer / Cardigan)</option>
+          <option value="bottom">Bas (Jupe / Pantalon)</option>
+          <option value="shoes">Chaussures</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Nom du vêtement</label>
+        <input type="text" id="newName" placeholder="Ex: Top Papillon" />
+      </div>
+      <div class="form-group">
+        <label>Couleur du tissu</label>
+        <input type="color" id="newColor" value="#f472b6" />
+      </div>
+      <div class="form-group">
+        <label>Texture / Motif</label>
+        <select id="newPattern">
+          <option value="plaid">Écossais Clueless</option>
+          <option value="knit">Maille Tricot Douce</option>
+          <option value="satin">Satin Brillant</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Style</label>
+        <select id="newStyle">
+          <option value="cute">Cute / Preppy</option>
+          <option value="chic">Chic / Soirée</option>
+          <option value="casual">Casual / Détente</option>
+        </select>
+      </div>
+      <div class="form-group">
+Photo (optionnel)
+Annuler
+Accrocher 💖
 
-  <script>
+
 const defaultWardrobe = {
 acc: [
 { name: "Sans accessoire", color: "#ffffff", type: "none", style: "cute" },
@@ -462,6 +604,13 @@ hairStyle: 'long',
 eyeColor: '#3b82f6',
 facePhoto: null
 };
+// --- GESTION DES MODALES ---
+function openModal(id) {
+document.getElementById(id).classList.add('active');
+}
+function closeModal(id) {
+document.getElementById(id).classList.remove('active');
+}
 // --- SCÈNE & ÉCLAIRAGE ---
 const container = document.getElementById('canvas-container');
 const scene = new THREE.Scene();
@@ -536,6 +685,8 @@ buildCloset3D();
 const closetGroup = new THREE.Group();
 closetGroup.position.set(-1.15, 0, 0);
 scene.add(closetGroup);
+const itemsGroup = new THREE.Group();
+closetGroup.add(itemsGroup);
 const whiteLacquer = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.25 });
 const roseGoldMetal = new THREE.MeshStandardMaterial({ color: 0xf472b6, metalness: 0.78, roughness: 0.2 });
 const rug1 = new THREE.Mesh(
@@ -723,7 +874,7 @@ g.add(lens);
 }
 return g;
 }
-// --- MANNEQUIN 3D PERSONNALISABLE + PHOTO DU VISAGE ---
+// --- MANNEQUIN 3D PERSONNALISABLE ---
 const avatarRoot = new THREE.Group();
 avatarRoot.position.set(2.85, 0, 0.25);
 scene.add(avatarRoot);
@@ -820,6 +971,7 @@ leg.castShadow = true;
 avatarBodyGroup.add(leg);
 });
 }
+// --- HABILLAGE DU MANNEQUIN ---
 function dressAvatar3D() {
 while (avatarOutfitGroup.children.length > 0) {
 avatarOutfitGroup.remove(avatarOutfitGroup.children[0]);
@@ -840,339 +992,275 @@ avatarOutfitGroup.add(jacketMesh);
 }
 const bottomItem = wardrobe.bottom[selectedIdx.bottom];
 if (bottomItem) {
-const botMesh = createBottomMesh(bottomItem);
-botMesh.scale.set(1.08, 1.15, 1.08);
-botMesh.position.set(0, 0.96, 0);
-avatarOutfitGroup.add(botMesh);
+const bottomMesh = createBottomMesh(bottomItem);
+bottomMesh.scale.set(1.05, 1.08, 1.05);
+bottomMesh.position.set(0, 0.98, 0);
+avatarOutfitGroup.add(bottomMesh);
 }
 const shoesItem = wardrobe.shoes[selectedIdx.shoes];
 if (shoesItem) {
-const shoeMesh = createShoesMesh(shoesItem);
-shoeMesh.scale.set(0.95, 0.95, 0.95);
-shoeMesh.position.set(0, -0.35, 0.04);
-avatarOutfitGroup.add(shoeMesh);
+const shoesMesh = createShoesMesh(shoesItem);
+shoesMesh.position.set(0, -0.32, 0.03);
+avatarOutfitGroup.add(shoesMesh);
 }
 const accItem = wardrobe.acc[selectedIdx.acc];
 if (accItem && accItem.type !== 'none') {
 const accMesh = createAccMesh(accItem);
 if (accItem.type === 'beret') {
-accMesh.position.set(0.05, 2.68, 0);
-accMesh.scale.set(1.25, 1.25, 1.25);
+accMesh.position.set(0.04, 2.68, 0.02);
 } else if (accItem.type === 'bow') {
 accMesh.position.set(0, 2.72, 0.05);
-} else {
+} else if (accItem.type === 'glasses') {
 accMesh.position.set(0, 2.4, 0.32);
-accMesh.scale.set(1.2, 1.2, 1.2);
 }
 avatarOutfitGroup.add(accMesh);
 }
+updateDockUI();
 }
-// --- CONSTRUCTION DU DRESSING 3D ---
-const itemsGroup = new THREE.Group();
-closetGroup.add(itemsGroup);
-let interactiveHolders = [];
+// --- CONSTRUCTION DU DRESSING 3D & INTERACTIONS ---
+let clickableItems = [];
 function buildCloset3D() {
 while (itemsGroup.children.length > 0) {
 itemsGroup.remove(itemsGroup.children[0]);
 }
-interactiveHolders = [];
-const configs = [
-{ cat: 'acc', y: 3.52, hasHanger: false, builder: createAccMesh, offsetY: 0 },
-{ cat: 'top', y: 3.05, hasHanger: true, builder: createTopMesh, offsetY: -0.54 },
-{ cat: 'jacket', y: 1.85, hasHanger: true, builder: createJacketMesh, offsetY: -0.54 },
-{ cat: 'bottom', y: 0.65, hasHanger: true, builder: createBottomMesh, offsetY: -0.5 },
-{ cat: 'shoes', y: -0.55, hasHanger: false, builder: createShoesMesh, offsetY: 0 }
+clickableItems = [];
+const layout = [
+{ cat: 'acc', y: 3.45, hasHanger: false },
+{ cat: 'top', y: 2.75, hasHanger: true },
+{ cat: 'jacket', y: 1.55, hasHanger: true },
+{ cat: 'bottom', y: 0.35, hasHanger: true },
+{ cat: 'shoes', y: -0.52, hasHanger: false }
 ];
-configs.forEach(cfg => {
-const list = wardrobe[cfg.cat];
-const count = list.length;
-const spacing = Math.min(1.08, 4.8 / Math.max(count, 1));
-const startX = -((count - 1) * spacing) / 2;
-list.forEach((item, i) => {
+layout.forEach(row => {
+const list = wardrobe[row.cat];
+const spacing = 4.6 / Math.max(list.length, 1);
+const startX = -((list.length - 1) * spacing) / 2;
+list.forEach((item, index) => {
 const holder = new THREE.Group();
-holder.position.set(startX + i * spacing, cfg.y, 0);
-if (cfg.hasHanger) holder.add(createHanger3D());
-const garment = cfg.builder(item);
-garment.position.y = cfg.offsetY;
-holder.add(garment);
-if (selectedIdx[cfg.cat] === i) {
-const indicator = new THREE.Mesh(
-new THREE.TorusGeometry(0.14, 0.022, 10, 24),
+holder.position.set(startX + index * spacing, row.y, 0);
+if (row.hasHanger) {
+const hanger = createHanger3D();
+hanger.position.y = 0.45;
+holder.add(hanger);
+}
+let mesh;
+if (row.cat === 'acc') mesh = createAccMesh(item);
+else if (row.cat === 'top') mesh = createTopMesh(item);
+else if (row.cat === 'jacket') mesh = createJacketMesh(item);
+else if (row.cat === 'bottom') mesh = createBottomMesh(item);
+else if (row.cat === 'shoes') mesh = createShoesMesh(item);
+if (selectedIdx[row.cat] === index) {
+const ring = new THREE.Mesh(
+new THREE.TorusGeometry(0.32, 0.02, 10, 32),
 new THREE.MeshBasicMaterial({ color: 0xff4785 })
 );
-indicator.rotation.x = Math.PI / 2;
-indicator.position.set(0, cfg.hasHanger ? -0.95 : -0.18, 0);
-holder.add(indicator);
+ring.rotation.x = Math.PI / 2;
+ring.position.y = row.cat === 'shoes' ? -0.14 : -0.35;
+holder.add(ring);
 }
+holder.add(mesh);
 itemsGroup.add(holder);
-holder.userData = { cat: cfg.cat, index: i, name: item.name, phase: i * 0.8 };
-interactiveHolders.push(holder);
+holder.traverse(child => {
+if (child.isMesh) {
+child.userData = { cat: row.cat, index: index, name: item.name };
+clickableItems.push(child);
+}
 });
 });
-updateBottomDock();
+});
 dressAvatar3D();
 }
-function updateBottomDock() {
-const map = { acc: 'selAccName', top: 'selTopName', jacket: 'selJacketName', bottom: 'selBottomName', shoes: 'selShoesName' };
-Object.keys(map).forEach(cat => {
-const list = wardrobe[cat];
-const el = document.getElementById(map[cat]);
-if (!list.length) el.textContent = "Vide";
-else {
-if (selectedIdx[cat] >= list.length) selectedIdx[cat] = 0;
-el.textContent = list[selectedIdx[cat]].name;
-}
-});
-document.getElementById('favCount').textContent = savedOutfits.length;
-}
-// --- SURVOL (GROSSISSEMENT) & CLIC ---
+// --- RAYCASTING (SURVOL & CLIC) ---
 const raycaster = new THREE.Raycaster();
-const pointer = new THREE.Vector2(-99, -99);
+const mouse = new THREE.Vector2();
 const tooltip = document.getElementById('hoverTooltip');
-let hoveredHolder = null;
-function findParentHolder(obj) {
-while (obj) {
-if (interactiveHolders.includes(obj)) return obj;
-obj = obj.parent;
-}
-return null;
-}
 window.addEventListener('pointermove', (e) => {
-pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
-pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
-raycaster.setFromCamera(pointer, camera);
-const hits = raycaster.intersectObjects(interactiveHolders, true);
-if (hits.length > 0) {
-const holder = findParentHolder(hits[0].object);
-if (holder) {
-hoveredHolder = holder;
-document.body.style.cursor = 'pointer';
+mouse.x = (e.clientX / window.innerWidth) * 2 - 1;
+mouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
+raycaster.setFromCamera(mouse, camera);
+const intersects = raycaster.intersectObjects(clickableItems);
+if (intersects.length > 0) {
+const hit = intersects[0].object.userData;
 tooltip.style.display = 'block';
 tooltip.style.left = e.clientX + 'px';
 tooltip.style.top = e.clientY + 'px';
-tooltip.textContent = '✨ ' + holder.userData.name;
-return;
-}
-}
-hoveredHolder = null;
-document.body.style.cursor = 'grab';
+tooltip.textContent = hit.name;
+document.body.style.cursor = 'pointer';
+} else {
 tooltip.style.display = 'none';
+document.body.style.cursor = 'default';
+}
 });
-window.addEventListener('click', (e) => {
-if (e.target.tagName !== 'CANVAS') return;
-raycaster.setFromCamera(pointer, camera);
-const hits = raycaster.intersectObjects(interactiveHolders, true);
-if (hits.length > 0) {
-const holder = findParentHolder(hits[0].object);
-if (holder) {
-selectedIdx[holder.userData.cat] = holder.userData.index;
+window.addEventListener('pointerdown', (e) => {
+if (e.target.closest('.glass-pill, .bottom-dock, .modal-card')) return;
+mouse.x = (e.clientX / window.innerWidth) * 2 - 1;
+mouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
+raycaster.setFromCamera(mouse, camera);
+const intersects = raycaster.intersectObjects(clickableItems);
+if (intersects.length > 0) {
+const hit = intersects[0].object.userData;
+selectedIdx[hit.cat] = hit.index;
 buildCloset3D();
 }
-}
 });
-// --- GESTION PHOTO VISAGE MANNEQUIN ---
-function uploadAvatarFace(event) {
-const file = event.target.files[0];
-if (!file) return;
-const reader = new FileReader();
-reader.onload = (e) => {
-avatarConfig.facePhoto = e.target.result;
-localStorage.setItem('cherAvatarConfig', JSON.stringify(avatarConfig));
-buildAvatarBody();
-};
-reader.readAsDataURL(file);
+// --- MISE À JOUR INTERFACE & ACTIONS ---
+function updateDockUI() {
+document.getElementById('selAccName').textContent = wardrobe.acc[selectedIdx.acc]?.name || '-';
+document.getElementById('selTopName').textContent = wardrobe.top[selectedIdx.top]?.name || '-';
+document.getElementById('selJacketName').textContent = wardrobe.jacket[selectedIdx.jacket]?.name || '-';
+document.getElementById('selBottomName').textContent = wardrobe.bottom[selectedIdx.bottom]?.name || '-';
+document.getElementById('selShoesName').textContent = wardrobe.shoes[selectedIdx.shoes]?.name || '-';
+document.getElementById('favCount').textContent = savedOutfits.length;
 }
-function clearAvatarFace() {
-avatarConfig.facePhoto = null;
-document.getElementById('avatarFaceInput').value = "";
-localStorage.setItem('cherAvatarConfig', JSON.stringify(avatarConfig));
-buildAvatarBody();
-}
-function initAvatarSwatches() {
-const skins = ['#ffe0bd', '#fbd3b6', '#e0ac69', '#c68642', '#8d5524', '#5c3818'];
-const hairs = ['#facc15', '#fef08a', '#92400e', '#1e1b18', '#dc2626', '#f472b6'];
-const eyes = ['#3b82f6', '#10b981', '#78350f', '#1e293b', '#8b5cf6'];
-const renderRow = (id, colors, key) => {
-const row = document.getElementById(id);
-colors.forEach(c => {
-const btn = document.createElement('div');
-btn.className = 'swatch';
-btn.style.background = c;
-btn.onclick = () => {
-avatarConfig[key] = c;
-localStorage.setItem('cherAvatarConfig', JSON.stringify(avatarConfig));
-buildAvatarBody();
-};
-row.appendChild(btn);
+function shuffleOutfit() {
+Object.keys(selectedIdx).forEach(cat => {
+selectedIdx[cat] = Math.floor(Math.random() * wardrobe[cat].length);
 });
-};
-renderRow('skinSwatches', skins, 'skin');
-renderRow('hairSwatches', hairs, 'hairColor');
-renderRow('eyeSwatches', eyes, 'eyeColor');
-document.getElementById('avatarHairStyle').value = avatarConfig.hairStyle;
+buildCloset3D();
 }
-function updateAvatarFromUI() {
-avatarConfig.hairStyle = document.getElementById('avatarHairStyle').value;
-localStorage.setItem('cherAvatarConfig', JSON.stringify(avatarConfig));
-buildAvatarBody();
-}
-// --- GESTION DES TENUES FAVORITES ---
-function saveCurrentFavorite() {
-const look = {
-id: Date.now(),
-title: "Look #" + (savedOutfits.length + 1),
-indices: { ...selectedIdx },
-summary: [
-wardrobe.top[selectedIdx.top]?.name,
-wardrobe.jacket[selectedIdx.jacket]?.type !== 'none' ? wardrobe.jacket[selectedIdx.jacket]?.name : null,
-wardrobe.bottom[selectedIdx.bottom]?.name,
-wardrobe.shoes[selectedIdx.shoes]?.name
-].filter(Boolean).join(' • ')
-};
-savedOutfits.unshift(look);
-localStorage.setItem('cherSavedOutfits3D', JSON.stringify(savedOutfits));
-updateBottomDock();
-document.getElementById('vEmoji').textContent = "⭐";
-document.getElementById('vTitle').textContent = "Tenue enregistrée !";
-document.getElementById('vTitle').style.color = "#d97706";
-document.getElementById('vDesc').textContent = look.summary;
+function dressMe() {
+const styles = [
+wardrobe.top[selectedIdx.top]?.style,
+wardrobe.bottom[selectedIdx.bottom]?.style,
+wardrobe.shoes[selectedIdx.shoes]?.style
+];
+const allSame = styles.every(s => s === styles[0]);
+document.getElementById('vEmoji').textContent = allSame ? '💖✨' : '💅🌸';
+document.getElementById('vTitle').textContent = allSame ? 'Totally Iconic!' : 'Mix & Match Audacieux!';
+document.getElementById('vDesc').textContent = allSame
+? Harmonie parfaite en style ${styles[0].toUpperCase()} ! Cher approuve à 100%.
+: "Un mélange créatif plein de personnalité ! Prête pour défiler.";
 openModal('verdictModal');
 }
+// --- FAVORIS ---
+function saveCurrentFavorite() {
+const outfit = {
+id: Date.now(),
+indices: { ...selectedIdx },
+summary: ${wardrobe.top[selectedIdx.top]?.name} + ${wardrobe.bottom[selectedIdx.bottom]?.name}
+};
+savedOutfits.push(outfit);
+localStorage.setItem('cherSavedOutfits3D', JSON.stringify(savedOutfits));
+updateDockUI();
+alert('Tenue sauvegardée dans tes favoris ⭐ !');
+}
 function openFavsModal() {
-const container = document.getElementById('favsListContainer');
-if (!savedOutfits.length) {
-container.innerHTML = "Aucune tenue sauvegardée pour l'instant. Clique sur ❤️ Sauver !";
-} else {
-container.innerHTML = savedOutfits.map((look, idx) => `
-<div class="fav-item">
-  <div>
-    <strong>${look.title}</strong>
-    <div class="favorite-summary">${look.summary}</div>
-  </div>
-  <div>
-    <button class="pill-action purple" onclick="applyFavorite(${idx})">Porter</button>
-    <button class="pill-action gray" onclick="deleteFavorite(${idx})">Supprimer</button>
-  </div>
-</div>
-`).join('');
+const listEl = document.getElementById('favsListContainer');
+listEl.innerHTML = savedOutfits.length === 0
+? 'Aucune tenue sauvegardée pour le moment.'
+: '';
+savedOutfits.forEach((fav, idx) => {
+const div = document.createElement('div');
+div.className = 'fav-item';
+div.innerHTML = <div class="fav-info"> <div class="fav-title">Look #${idx + 1}</div> <div class="fav-sub">${fav.summary}</div> </div> <button class="pill-action" onclick="loadFavorite(${idx})">Porter</button> <button class="pill-action gray" onclick="deleteFavorite(${idx})">🗑️</button>;
+listEl.appendChild(div);
+});
 openModal('favsModal');
 }
-}
-function applyFavorite(idx) {
-const fav = savedOutfits[idx];
-if (!fav) return;
-Object.assign(selectedIdx, fav.indices);
+function loadFavorite(idx) {
+Object.assign(selectedIdx, savedOutfits[idx].indices);
 buildCloset3D();
 closeModal('favsModal');
 }
 function deleteFavorite(idx) {
 savedOutfits.splice(idx, 1);
 localStorage.setItem('cherSavedOutfits3D', JSON.stringify(savedOutfits));
-updateBottomDock();
+updateDockUI();
 openFavsModal();
 }
-// --- ACTIONS & SUPPRESSION ---
-function deleteSelected(cat) {
-if (!wardrobe[cat].length) return;
-wardrobe[cat].splice(selectedIdx[cat], 1);
-localStorage.setItem('cherAvatar3DWardrobe', JSON.stringify(wardrobe));
-selectedIdx[cat] = Math.max(0, selectedIdx[cat] - 1);
-buildCloset3D();
-}
-function shuffleOutfit() {
-['acc', 'top', 'jacket', 'bottom', 'shoes'].forEach(cat => {
-if (wardrobe[cat].length) {
-selectedIdx[cat] = Math.floor(Math.random() * wardrobe[cat].length);
-}
-});
-buildCloset3D();
-}
-function dressMe() {
-const t = wardrobe.top[selectedIdx.top];
-const b = wardrobe.bottom[selectedIdx.bottom];
-const s = wardrobe.shoes[selectedIdx.shoes];
-if (!t || !b || !s) return;
-const emoji = document.getElementById('vEmoji');
-const title = document.getElementById('vTitle');
-const desc = document.getElementById('vDesc');
-if (t.style === b.style && b.style === s.style) {
-emoji.textContent = "💖";
-title.textContent = "Totally Iconic!";
-title.style.color = "#ff5e95";
-desc.textContent = "Ton mannequin est magnifique ! Harmonie parfaite sur toute la silhouette.";
-} else if (t.style === b.style) {
-emoji.textContent = "✨";
-title.textContent = "Super Cute!";
-title.style.color = "#9333ea";
-desc.textContent = "Le haut et la jupe vont super bien ensemble sur ton mannequin !";
-} else {
-emoji.textContent = "🙈";
-title.textContent = "As If!";
-title.style.color = "#ef4444";
-desc.textContent = "Hmm... ces styles jurent un peu. Clique sur d'autres cintres pour essayer !";
-}
-openModal('verdictModal');
-}
-function openModal(id) { document.getElementById(id).style.display = 'flex'; }
-function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+// --- AJOUT D'UN VÊTEMENT ---
 function saveNewItem() {
 const cat = document.getElementById('newCat').value;
-const name = document.getElementById('newName').value.trim() || "Nouvelle pièce";
+const name = document.getElementById('newName').value.trim() || 'Pièce Custom';
 const color = document.getElementById('newColor').value;
 const pattern = document.getElementById('newPattern').value;
 const style = document.getElementById('newStyle').value;
 const fileInput = document.getElementById('newPhoto');
-const finish = (imgData) => {
-wardrobe[cat].push({
-name, color, pattern, style,
-type: cat === 'acc' ? 'beret' : undefined,
-image: imgData || null
-});
-localStorage.setItem('cherAvatar3DWardrobe', JSON.stringify(wardrobe));
+const finalizeAdd = (imgData = null) => {
+const newItem = { name, color, pattern, style, image: imgData };
+if (cat === 'acc') newItem.type = 'beret';
+wardrobe[cat].push(newItem);
 selectedIdx[cat] = wardrobe[cat].length - 1;
+localStorage.setItem('cherAvatar3DWardrobe', JSON.stringify(wardrobe));
 buildCloset3D();
-document.getElementById('newName').value = "";
-fileInput.value = "";
 closeModal('addModal');
+document.getElementById('newName').value = '';
+fileInput.value = '';
 };
 if (fileInput.files && fileInput.files[0]) {
 const reader = new FileReader();
-reader.onload = (e) => finish(e.target.result);
+reader.onload = (e) => finalizeAdd(e.target.result);
 reader.readAsDataURL(fileInput.files[0]);
 } else {
-finish(null);
+finalizeAdd();
 }
 }
-// --- ANIMATION ---
-const clock = new THREE.Clock();
-function animate() {
-requestAnimationFrame(animate);
-const t = clock.getElapsedTime();
-interactiveHolders.forEach(holder => {
-const isHovered = (holder === hoveredHolder);
-const targetScale = isHovered ? 1.28 : 1.0;
-holder.scale.lerp(new THREE.Vector3(targetScale, targetScale, targetScale), 0.14);
-const targetRotY = isHovered ? Math.sin(t * 2.5) * 0.25 : 0;
-holder.rotation.y += (targetRotY - holder.rotation.y) * 0.1;
-if (holder.userData.cat !== 'shoes' && holder.userData.cat !== 'acc') {
-holder.rotation.z = Math.sin(t * 1.7 + holder.userData.phase) * 0.022;
-}
+// --- PERSONNALISATION AVATAR ---
+const skinColors = ['#fde2d2', '#fbd3b6', '#e5b899', '#c6865c', '#8d5524', '#5c3818'];
+const hairColors = ['#facc15', '#78350f', '#1e293b', '#dc2626', '#f472b6', '#e2e8f0'];
+const eyeColors = ['#3b82f6', '#10b981', '#78350f', '#1e293b', '#8b5cf6'];
+function initSwatches() {
+const renderGroup = (id, colors, key) => {
+const el = document.getElementById(id);
+el.innerHTML = '';
+colors.forEach(c => {
+const btn = document.createElement('div');
+btn.className = 'swatch' + (avatarConfig[key] === c ? ' selected' : '');
+btn.style.backgroundColor = c;
+btn.onclick = () => {
+avatarConfig[key] = c;
+saveAvatarConfig();
+initSwatches();
+buildAvatarBody();
+};
+el.appendChild(btn);
 });
-avatarRoot.rotation.y = Math.sin(t * 0.8) * 0.18 - 0.22;
-avatarBodyGroup.position.y = Math.sin(t * 2.2) * 0.012;
-avatarOutfitGroup.position.y = Math.sin(t * 2.2) * 0.012;
-controls.update();
-renderer.render(scene, camera);
+};
+renderGroup('skinSwatches', skinColors, 'skin');
+renderGroup('hairSwatches', hairColors, 'hairColor');
+renderGroup('eyeSwatches', eyeColors, 'eyeColor');
+document.getElementById('avatarHairStyle').value = avatarConfig.hairStyle;
 }
+function updateAvatarFromUI() {
+avatarConfig.hairStyle = document.getElementById('avatarHairStyle').value;
+saveAvatarConfig();
+buildAvatarBody();
+}
+function uploadAvatarFace(event) {
+const file = event.target.files[0];
+if (!file) return;
+const reader = new FileReader();
+reader.onload = (e) => {
+avatarConfig.facePhoto = e.target.result;
+saveAvatarConfig();
+buildAvatarBody();
+};
+reader.readAsDataURL(file);
+}
+function clearAvatarFace() {
+avatarConfig.facePhoto = null;
+saveAvatarConfig();
+buildAvatarBody();
+}
+function saveAvatarConfig() {
+localStorage.setItem('cherAvatarConfig', JSON.stringify(avatarConfig));
+}
+// --- BOUCLE DE RENDU & REDIMENSIONNEMENT ---
 window.addEventListener('resize', () => {
 camera.aspect = window.innerWidth / window.innerHeight;
 camera.updateProjectionMatrix();
 renderer.setSize(window.innerWidth, window.innerHeight);
 });
-initAvatarSwatches();
+const clock = new THREE.Clock();
+function animate() {
+requestAnimationFrame(animate);
+const elapsed = clock.getElapsedTime();
+avatarRoot.rotation.y = Math.sin(elapsed * 0.8) * 0.22;
+controls.update();
+renderer.render(scene, camera);
+}
+// --- INITIALISATION ---
+initSwatches();
 buildAvatarBody();
 buildCloset3D();
 animate();
-  </script>
-</body>
-</html>
