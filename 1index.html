@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mon Dressing 90s - Cher's Wardrobe</title>
+  <style>
+    /* STYLE RÉTRO ANNÉES 90 / WINDOWS 95 */
+    :root {
+      --bg-pattern: #c8a2c8; /* Lilas rétro */
+      --win-gray: #c0c0c0;
+      --win-dark: #808080;
+      --win-light: #ffffff;
+      --win-blue: #000080;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none; /* Évite de sélectionner le texte en swipant */
+    }
+
+    body {
+      margin: 0;
+      padding: 15px;
+      font-family: 'Courier New', Courier, monospace;
+      background-color: var(--bg-pattern);
+      background-image: radial-gradient(#ffffff 15%, transparent 16%), radial-gradient(#ffffff 15%, transparent 16%);
+      background-size: 30px 30px;
+      background-position: 0 0, 15px 15px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    /* Fenêtre principale style PC 1995 */
+    .window {
+      background: var(--win-gray);
+      border-top: 3px solid var(--win-light);
+      border-left: 3px solid var(--win-light);
+      border-right: 3px solid var(--win-dark);
+      border-bottom: 3px solid var(--win-dark);
+      width: 100%;
+      max-width: 480px;
+      box-shadow: 6px 6px 0px rgba(0,0,0,0.4);
+      margin-bottom: 20px;
+    }
+
+    .title-bar {
+      background: var(--win-blue);
+      color: white;
+      padding: 6px 10px;
+      font-weight: bold;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      letter-spacing: 1px;
+    }
+
+    .title-bar span {
+      font-size: 14px;
+    }
+
+    .win-controls button {
+      background: var(--win-gray);
+      border-top: 2px solid var(--win-light);
+      border-left: 2px solid var(--win-light);
+      border-right: 2px solid var(--win-dark);
+      border-bottom: 2px solid var(--win-dark);
+      font-weight: bold;
+      font-size: 11px;
+      cursor: pointer;
+    }
+
+    .content {
+      padding: 12px;
+    }
+
+    /* Zones de vêtements (Carrousels) */
+    .category-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #fff;
+      border-top: 2px solid var(--win-dark);
+      border-left: 2px solid var(--win-dark);
+      border-right: 2px solid var(--win-light);
+      border-bottom: 2px solid var(--win-light);
+      margin-bottom: 10px;
+      padding: 5px;
+      position: relative;
+      touch-action: pan-y; /* Permet le swipe horizontal fluide */
+    }
+
+    .nav-btn {
+      background: var(--win-gray);
+      border-top: 2px solid var(--win-light);
+      border-left: 2px solid var(--win-light);
+      border-right: 2px solid var(--win-dark);
+      border-bottom: 2px solid var(--win-dark);
+      width: 38px;
+      height: 60px;
+      font-size: 18px;
+      font-weight: bold;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .nav-btn:active {
+      border-top: 2px solid var(--win-dark);
+      border-left: 2px solid var(--win-dark);
+      border-right: 2px solid var(--win-light);
+      border-bottom: 2px solid var(--win-light);
+    }
+
+    .item-display {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 130px;
+      cursor: grab;
+      overflow: hidden;
+    }
+
+    .item-display.small {
+      height: 95px;
+    }
+
+    .item-display img {
+      max-height: 80%;
+      max-width: 85%;
+      object-fit: contain;
+      pointer-events: none;
+      /* Léger filtre rétro */
+      filter: contrast(1.05);
+    }
+
+    .item-label {
+      font-size: 11px;
+      background: #ffffcc;
+      border: 1px solid #000;
+      padding: 1px 6px;
+      margin-top: 4px;
+      font-weight: bold;
+    }
+
+    /* Boutons d'action */
+    .actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .retro-btn {
+      flex: 1;
+      background: var(--win-gray);
+      border-top: 2px solid var(--win-light);
+      border-left: 2px solid var(--win-light);
+      border-right: 2px solid var(--win-dark);
+      border-bottom: 2px solid var(--win-dark);
+      padding: 8px;
+      font-family: inherit;
+      font-weight: bold;
+      font-size: 12px;
+      cursor: pointer;
+      text-transform: uppercase;
+    }
+
+    .retro-btn:active {
+      border-top: 2px solid var(--win-dark);
+      border-left: 2px solid var(--win-dark);
+      border-right: 2px solid var(--win-light);
+      border-bottom: 2px solid var(--win-light);
+    }
+
+    .retro-btn.primary {
+      background: #ff69b4;
+      color: white;
+      text-shadow: 1px 1px 0 #000;
+    }
+
+    /* Formulaire d'ajout */
+    .add-form {
+      display: none;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 2px dashed var(--win-dark);
+    }
+
+    .add-form.open {
+      display: block;
+    }
+
+    .form-group {
+      margin-bottom: 8px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 12px;
+      font-weight: bold;
+      margin-bottom: 3px;
+    }
+
+    .form-group input, .form-group select {
+      width: 100%;
+      padding: 6px;
+      font-family: inherit;
+      border: 2px solid var(--win-dark);
+      background: #fff;
+    }
+
+    /* Liste des tenues sauvegardées */
+    .saved-outfits {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .outfit-card {
+      background: #fff;
+      border: 2px solid #000;
+      padding: 6px;
+      text-align: center;
+      font-size: 11px;
+      position: relative;
+    }
+
+    .outfit-card-imgs {
+      display: flex;
+      justify-content: center;
+      gap: 4px;
+      height: 50px;
+      margin-bottom: 4px;
+    }
+
+    .outfit-card-imgs img {
+      height: 100%;
+      width: 30%;
+      object-fit: contain;
+    }
+
+    .delete-outfit {
+      position: absolute;
+      top: 2px;
+      right: 2px;
+      background: red;
+      color: white;
+      border: 1px solid #000;
+      font-size: 10px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- FENÊTRE PRINCIPALE DU DRESSING -->
+  <div class="window">
+    <div class="title-bar">
+      <span>👗 MON_DRESSING_95.EXE</span>
+      <div class="win-controls">
+        <button onclick="randomizeOutfit()" title="Tenue au hasard">🎲</button>
+      </div>
+    </div>
+
+    <div class="content">
+      <div style="text-align: center; font-size: 11px; margin-bottom: 8px;">
+        👈 Swipe ou clique sur les flèches pour changer 👉
+      </div>
+
+      <!-- ACCESSOIRES -->
+      <div class="category-row" data-cat="accessories">
+        <button class="nav-btn" onclick="changeItem('accessories', -1)">◀</button>
+        <div class="item-display small" id="display-accessories"></div>
+        <button class="nav-btn" onclick="changeItem('accessories', 1)">▶</button>
+      </div>
+
+      <!-- HAUTS -->
+      <div class="category-row" data-cat="tops">
+        <button class="nav-btn" onclick="changeItem('tops', -1)">◀</button>
+        <div class="item-display" id="display-tops"></div>
+        <button class="nav-btn" onclick="changeItem('tops', 1)">▶</button>
+      </div>
+
+      <!-- BAS -->
+      <div class="category-row" data-cat="bottoms">
+        <button class="nav-btn" onclick="changeItem('bottoms', -1)">◀</button>
+        <div class="item-display" id="display-bottoms"></div>
+        <button class="nav-btn" onclick="changeItem('bottoms', 1)">▶</button>
+      </div>
+
+      <!-- CHAUSSURES -->
+      <div class="category-row" data-cat="shoes">
+        <button class="nav-btn" onclick="changeItem('shoes', -1)">◀</button>
+        <div class="item-display small" id="display-shoes"></div>
+        <button class="nav-btn" onclick="changeItem('shoes', 1)">▶</button>
+      </div>
+
+      <!-- BOUTONS D'ACTION -->
+      <div class="actions">
+        <button class="retro-btn primary" onclick="saveCurrentOutfit()">💾 Sauver Tenue</button>
+        <button class="retro-btn" onclick="toggleAddForm()">➕ Ajouter Vêtement</button>
+      </div>
+
+      <!-- FORMULAIRE D'AJOUT DE VÊTEMENT -->
+      <div class="add-form" id="add-form">
+        <div class="form-group">
+          <label>Catégorie :</label>
+          <select id="new-cat">
+            <option value="tops">Haut (T-shirt, pull, veste...)</option>
+            <option value="bottoms">Bas (Jean, pantalon, jupe...)</option>
+            <option value="shoes">Chaussures (Sneakers, bottes...)</option>
+            <option value="accessories">Accessoire (Sac, casquette, lunettes...)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Nom de la pièce :</label>
+          <input type="text" id="new-name" placeholder="Ex: Jean Baggy Bleu">
+        </div>
+        <div class="form-group">
+          <label>Image depuis ton appareil :</label>
+          <input type="file" id="new-file" accept="image/*">
+        </div>
+        <div class="form-group">
+          <label>OU Lien d'une image (URL) :</label>
+          <input type="url" id="new-url" placeholder="https://...">
+        </div>
+        <button class="retro-btn primary" style="width: 100%;" onclick="addNewClothing()">Valider l'ajout</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FENÊTRE DES TENUES SAUVEGARDÉES -->
+  <div class="window">
+    <div class="title-bar">
+      <span>💖 MES_LOOKS_FAVORIS</span>
+    </div>
+    <div class="content">
+      <div id="saved-outfits-list" class="saved-outfits"></div>
+    </div>
+  </div>
+
+  <script>
+    // ILLUSTRATIONS SVG RÉTRO 90s INTÉGRÉES (BASIQUES)
+    const svgToUrl = (svg) => 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+
+    const defaultWardrobe = {
+      accessories: [
+        {
+          name: "Casquette Basique",
