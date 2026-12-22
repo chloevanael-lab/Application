@@ -1,355 +1,833 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Mon Dressing 90s - Cher's Wardrobe</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dressing Studio 2026 — 100 Pièces par Catégorie</title>
   <style>
-    /* STYLE RÉTRO ANNÉES 90 / WINDOWS 95 */
     :root {
-      --bg-pattern: #c8a2c8; /* Lilas rétro */
-      --win-gray: #c0c0c0;
-      --win-dark: #808080;
-      --win-light: #ffffff;
-      --win-blue: #000080;
+      --bg-page: #f3f4f8;
+      --surface: #ffffff;
+      --surface-soft: #f8f9fc;
+      --ink: #14161f;
+      --muted: #646a7d;
+      --line: #e3e6ef;
+      --accent: #4f46e5;
+      --accent-soft: #eef2ff;
+      --rose: #e11d48;
+      --rose-soft: #fff1f2;
+      --radius-xl: 20px;
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --shadow-sm: 0 2px 10px rgba(20, 22, 31, 0.05);
+      --shadow-md: 0 10px 28px rgba(20, 22, 31, 0.08);
     }
 
     * {
       box-sizing: border-box;
-      user-select: none; /* Évite de sélectionner le texte en swipant */
     }
 
     body {
       margin: 0;
-      padding: 15px;
-      font-family: 'Courier New', Courier, monospace;
-      background-color: var(--bg-pattern);
-      background-image: radial-gradient(#ffffff 15%, transparent 16%), radial-gradient(#ffffff 15%, transparent 16%);
-      background-size: 30px 30px;
-      background-position: 0 0, 15px 15px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
       min-height: 100vh;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at top left, rgba(79, 70, 229, 0.08), transparent 42%),
+        radial-gradient(circle at bottom right, rgba(225, 29, 72, 0.06), transparent 45%),
+        var(--bg-page);
+      display: flex;
+      justify-content: center;
+      padding: 20px 14px 48px;
     }
 
-    /* Fenêtre principale style PC 1995 */
-    .window {
-      background: var(--win-gray);
-      border-top: 3px solid var(--win-light);
-      border-left: 3px solid var(--win-light);
-      border-right: 3px solid var(--win-dark);
-      border-bottom: 3px solid var(--win-dark);
+    .app {
       width: 100%;
-      max-width: 480px;
-      box-shadow: 6px 6px 0px rgba(0,0,0,0.4);
-      margin-bottom: 20px;
-    }
-
-    .title-bar {
-      background: var(--win-blue);
-      color: white;
-      padding: 6px 10px;
-      font-weight: bold;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      letter-spacing: 1px;
-    }
-
-    .title-bar span {
-      font-size: 14px;
-    }
-
-    .win-controls button {
-      background: var(--win-gray);
-      border-top: 2px solid var(--win-light);
-      border-left: 2px solid var(--win-light);
-      border-right: 2px solid var(--win-dark);
-      border-bottom: 2px solid var(--win-dark);
-      font-weight: bold;
-      font-size: 11px;
-      cursor: pointer;
-    }
-
-    .content {
-      padding: 12px;
-    }
-
-    /* Zones de vêtements (Carrousels) */
-    .category-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      background: #fff;
-      border-top: 2px solid var(--win-dark);
-      border-left: 2px solid var(--win-dark);
-      border-right: 2px solid var(--win-light);
-      border-bottom: 2px solid var(--win-light);
-      margin-bottom: 10px;
-      padding: 5px;
-      position: relative;
-      touch-action: pan-y; /* Permet le swipe horizontal fluide */
-    }
-
-    .nav-btn {
-      background: var(--win-gray);
-      border-top: 2px solid var(--win-light);
-      border-left: 2px solid var(--win-light);
-      border-right: 2px solid var(--win-dark);
-      border-bottom: 2px solid var(--win-dark);
-      width: 38px;
-      height: 60px;
-      font-size: 18px;
-      font-weight: bold;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .nav-btn:active {
-      border-top: 2px solid var(--win-dark);
-      border-left: 2px solid var(--win-dark);
-      border-right: 2px solid var(--win-light);
-      border-bottom: 2px solid var(--win-light);
-    }
-
-    .item-display {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      height: 130px;
-      cursor: grab;
+      max-width: 460px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-md);
       overflow: hidden;
     }
 
-    .item-display.small {
-      height: 95px;
-    }
-
-    .item-display img {
-      max-height: 80%;
-      max-width: 85%;
-      object-fit: contain;
-      pointer-events: none;
-      /* Léger filtre rétro */
-      filter: contrast(1.05);
-    }
-
-    .item-label {
-      font-size: 11px;
-      background: #ffffcc;
-      border: 1px solid #000;
-      padding: 1px 6px;
-      margin-top: 4px;
-      font-weight: bold;
-    }
-
-    /* Boutons d'action */
-    .actions {
+    .topbar {
+      padding: 16px 18px;
+      border-bottom: 1px solid var(--line);
       display: flex;
-      gap: 8px;
-      margin-top: 10px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
     }
 
-    .retro-btn {
-      flex: 1;
-      background: var(--win-gray);
-      border-top: 2px solid var(--win-light);
-      border-left: 2px solid var(--win-light);
-      border-right: 2px solid var(--win-dark);
-      border-bottom: 2px solid var(--win-dark);
-      padding: 8px;
+    .brand h1 {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .btn {
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
       font-family: inherit;
-      font-weight: bold;
-      font-size: 12px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 8px 12px;
+      border-radius: var(--radius-md);
       cursor: pointer;
-      text-transform: uppercase;
-    }
-
-    .retro-btn:active {
-      border-top: 2px solid var(--win-dark);
-      border-left: 2px solid var(--win-dark);
-      border-right: 2px solid var(--win-light);
-      border-bottom: 2px solid var(--win-light);
-    }
-
-    .retro-btn.primary {
-      background: #ff69b4;
-      color: white;
-      text-shadow: 1px 1px 0 #000;
-    }
-
-    /* Formulaire d'ajout */
-    .add-form {
-      display: none;
-      margin-top: 12px;
-      padding-top: 12px;
-      border-top: 2px dashed var(--win-dark);
-    }
-
-    .add-form.open {
-      display: block;
-    }
-
-    .form-group {
-      margin-bottom: 8px;
-    }
-
-    .form-group label {
-      display: block;
-      font-size: 12px;
-      font-weight: bold;
-      margin-bottom: 3px;
-    }
-
-    .form-group input, .form-group select {
-      width: 100%;
-      padding: 6px;
-      font-family: inherit;
-      border: 2px solid var(--win-dark);
-      background: #fff;
-    }
-
-    /* Liste des tenues sauvegardées */
-    .saved-outfits {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
-      margin-top: 10px;
-    }
-
-    .outfit-card {
-      background: #fff;
-      border: 2px solid #000;
-      padding: 6px;
-      text-align: center;
-      font-size: 11px;
-      position: relative;
-    }
-
-    .outfit-card-imgs {
-      display: flex;
+      transition: background 0.15s ease, transform 0.12s ease, border-color 0.15s ease;
+      display: inline-flex;
+      align-items: center;
       justify-content: center;
-      gap: 4px;
-      height: 50px;
-      margin-bottom: 4px;
+      gap: 6px;
     }
 
-    .outfit-card-imgs img {
-      height: 100%;
-      width: 30%;
-      object-fit: contain;
+    .btn:hover {
+      background: var(--surface-soft);
+      border-color: #cfd5e4;
     }
 
-    .delete-outfit {
-      position: absolute;
-      top: 2px;
-      right: 2px;
-      background: red;
-      color: white;
-      border: 1px solid #000;
-      font-size: 10px;
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: #4338ca;
+      border-color: #4338ca;
+    }
+
+    .btn-dress {
+      width: 100%;
+      padding: 10px 14px;
+      background: var(--rose-soft);
+      border-color: #fecdd3;
+      color: var(--rose);
+    }
+
+    .btn-dress:hover {
+      background: #ffe4e6;
+      border-color: #fda4af;
+    }
+
+    .btn-dress.active {
+      background: var(--rose);
+      border-color: var(--rose);
+      color: #ffffff;
+    }
+
+    .subbar {
+      padding: 10px 18px;
+      background: var(--surface-soft);
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.74rem;
+      color: var(--muted);
+      gap: 8px;
+    }
+
+    .slots {
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .slot {
+      background: var(--surface-soft);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      padding: 10px;
+      display: grid;
+      grid-template-columns: 40px 1fr 40px;
+      align-items: center;
+      gap: 10px;
+      box-shadow: var(--shadow-sm);
+      touch-action: pan-y;
+    }
+
+    .slot.dress-slot {
+      background: linear-gradient(180deg, #fff8f9 0%, #fff1f3 100%);
+      border-color: #fecdd3;
+    }
+
+    .nav-arrow {
+      width: 40px;
+      height: 54px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 0.95rem;
+      font-weight: 700;
       cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .nav-arrow:hover {
+      background: var(--accent-soft);
+      border-color: #c7d2fe;
+      color: var(--accent);
+    }
+
+    .stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 112px;
+      text-align: center;
+    }
+
+    .stage svg {
+      width: 82px;
+      height: 76px;
+      display: block;
+      filter: drop-shadow(0 6px 10px rgba(20, 22, 31, 0.12));
+    }
+
+    .piece-name {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--ink);
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .piece-sub {
+      font-size: 0.7rem;
+      color: var(--muted);
+    }
+
+    .dress-toggle-wrap {
+      padding: 2px 0;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .actions {
+      padding: 0 18px 16px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .drawer {
+      margin: 0 18px 16px;
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      background: var(--surface-soft);
+    }
+
+    .drawer h2 {
+      margin: 0 0 10px;
+      font-size: 0.86rem;
+      font-weight: 700;
+    }
+
+    .form-col {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .form-col input,
+    .form-col select {
+      font-family: inherit;
+      font-size: 0.8rem;
+      padding: 9px 10px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+    }
+
+    .form-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 2px;
+    }
+
+    .favorites {
+      border-top: 1px solid var(--line);
+      padding: 16px 18px 20px;
+      background: var(--surface);
+    }
+
+    .favorites-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+
+    .pill {
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .fav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .fav-card {
+      border: 1px solid var(--line);
+      background: var(--surface-soft);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.76rem;
+    }
+
+    .fav-text {
+      flex: 1;
+      cursor: pointer;
+      line-height: 1.4;
+    }
+
+    .fav-text:hover {
+      color: var(--accent);
+    }
+
+    .remove-btn {
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--muted);
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .remove-btn:hover {
+      color: var(--rose);
+      border-color: #fecdd3;
+      background: var(--rose-soft);
     }
   </style>
 </head>
 <body>
-
-  <!-- FENÊTRE PRINCIPALE DU DRESSING -->
-  <div class="window">
-    <div class="title-bar">
-      <span>👗 MON_DRESSING_95.EXE</span>
-      <div class="win-controls">
-        <button onclick="randomizeOutfit()" title="Tenue au hasard">🎲</button>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <h1>Dressing Studio 2026</h1>
+        <p id="totalCounter">100 pièces par catégorie · Style moderne</p>
       </div>
+      <button id="randomBtn" class="btn" type="button" title="Tenue aléatoire">🎲 Aléatoire</button>
+    </header>
+
+    <div class="subbar">
+      <span>Glisse ou clique sur les flèches</span>
+      <span id="catSummary"></span>
     </div>
 
-    <div class="content">
-      <div style="text-align: center; font-size: 11px; margin-bottom: 8px;">
-        👈 Swipe ou clique sur les flèches pour changer 👉
+    <main class="slots">
+      <!-- 1. Accessoires (100 pièces) -->
+      <section class="slot" data-cat="accessory">
+        <button class="nav-arrow" data-cat="accessory" data-dir="-1" aria-label="Accessoire précédent">‹</button>
+        <div class="stage" id="stage-accessory"></div>
+        <button class="nav-arrow" data-cat="accessory" data-dir="1" aria-label="Accessoire suivant">›</button>
+      </section>
+
+      <!-- 2. Hauts (100 pièces) -->
+      <section class="slot" data-cat="top">
+        <button class="nav-arrow" data-cat="top" data-dir="-1" aria-label="Haut précédent">‹</button>
+        <div class="stage" id="stage-top"></div>
+        <button class="nav-arrow" data-cat="top" data-dir="1" aria-label="Haut suivant">›</button>
+      </section>
+
+      <!-- Bouton Robe situé exactement entre les hauts et les bas -->
+      <div class="dress-toggle-wrap">
+        <button id="dressToggleBtn" class="btn btn-dress" type="button" aria-expanded="false">
+          Robe · Afficher la section robe (100 pièces)
+        </button>
       </div>
 
-      <!-- ACCESSOIRES -->
-      <div class="category-row" data-cat="accessories">
-        <button class="nav-btn" onclick="changeItem('accessories', -1)">◀</button>
-        <div class="item-display small" id="display-accessories"></div>
-        <button class="nav-btn" onclick="changeItem('accessories', 1)">▶</button>
-      </div>
+      <!-- Section Robe (100 pièces, masquée par défaut jusqu'au clic) -->
+      <section id="dressSlot" class="slot dress-slot hidden" data-cat="dress">
+        <button class="nav-arrow" data-cat="dress" data-dir="-1" aria-label="Robe précédente">‹</button>
+        <div class="stage" id="stage-dress"></div>
+        <button class="nav-arrow" data-cat="dress" data-dir="1" aria-label="Robe suivante">›</button>
+      </section>
 
-      <!-- HAUTS -->
-      <div class="category-row" data-cat="tops">
-        <button class="nav-btn" onclick="changeItem('tops', -1)">◀</button>
-        <div class="item-display" id="display-tops"></div>
-        <button class="nav-btn" onclick="changeItem('tops', 1)">▶</button>
-      </div>
+      <!-- 3. Bas (100 pièces) -->
+      <section class="slot" data-cat="bottom">
+        <button class="nav-arrow" data-cat="bottom" data-dir="-1" aria-label="Bas précédent">‹</button>
+        <div class="stage" id="stage-bottom"></div>
+        <button class="nav-arrow" data-cat="bottom" data-dir="1" aria-label="Bas suivant">›</button>
+      </section>
 
-      <!-- BAS -->
-      <div class="category-row" data-cat="bottoms">
-        <button class="nav-btn" onclick="changeItem('bottoms', -1)">◀</button>
-        <div class="item-display" id="display-bottoms"></div>
-        <button class="nav-btn" onclick="changeItem('bottoms', 1)">▶</button>
-      </div>
+      <!-- 4. Chaussures (100 pièces) -->
+      <section class="slot" data-cat="shoe">
+        <button class="nav-arrow" data-cat="shoe" data-dir="-1" aria-label="Chaussure précédente">‹</button>
+        <div class="stage" id="stage-shoe"></div>
+        <button class="nav-arrow" data-cat="shoe" data-dir="1" aria-label="Chaussure suivante">›</button>
+      </section>
+    </main>
 
-      <!-- CHAUSSURES -->
-      <div class="category-row" data-cat="shoes">
-        <button class="nav-btn" onclick="changeItem('shoes', -1)">◀</button>
-        <div class="item-display small" id="display-shoes"></div>
-        <button class="nav-btn" onclick="changeItem('shoes', 1)">▶</button>
-      </div>
-
-      <!-- BOUTONS D'ACTION -->
-      <div class="actions">
-        <button class="retro-btn primary" onclick="saveCurrentOutfit()">💾 Sauver Tenue</button>
-        <button class="retro-btn" onclick="toggleAddForm()">➕ Ajouter Vêtement</button>
-      </div>
-
-      <!-- FORMULAIRE D'AJOUT DE VÊTEMENT -->
-      <div class="add-form" id="add-form">
-        <div class="form-group">
-          <label>Catégorie :</label>
-          <select id="new-cat">
-            <option value="tops">Haut (T-shirt, pull, veste...)</option>
-            <option value="bottoms">Bas (Jean, pantalon, jupe...)</option>
-            <option value="shoes">Chaussures (Sneakers, bottes...)</option>
-            <option value="accessories">Accessoire (Sac, casquette, lunettes...)</option>
-          </select>
-        </div>
-        <div class="form-group">
-          <label>Nom de la pièce :</label>
-          <input type="text" id="new-name" placeholder="Ex: Jean Baggy Bleu">
-        </div>
-        <div class="form-group">
-          <label>Image depuis ton appareil :</label>
-          <input type="file" id="new-file" accept="image/*">
-        </div>
-        <div class="form-group">
-          <label>OU Lien d'une image (URL) :</label>
-          <input type="url" id="new-url" placeholder="https://...">
-        </div>
-        <button class="retro-btn primary" style="width: 100%;" onclick="addNewClothing()">Valider l'ajout</button>
-      </div>
+    <div class="actions">
+      <button id="saveLookBtn" class="btn btn-primary" type="button">Sauver la tenue</button>
+      <button id="openAddBtn" class="btn" type="button">+ Ajouter une pièce</button>
     </div>
-  </div>
 
-  <!-- FENÊTRE DES TENUES SAUVEGARDÉES -->
-  <div class="window">
-    <div class="title-bar">
-      <span>💖 MES_LOOKS_FAVORIS</span>
-    </div>
-    <div class="content">
-      <div id="saved-outfits-list" class="saved-outfits"></div>
-    </div>
+    <section id="addDrawer" class="drawer hidden">
+      <h2>Ajouter une nouvelle pièce</h2>
+      <form id="addForm" class="form-col">
+        <input id="newName" type="text" placeholder="Ex. Trench beige structuré" required />
+        <select id="newCat">
+          <option value="top">Haut (100+)</option>
+          <option value="bottom">Bas (100+)</option>
+          <option value="dress">Robe (100+)</option>
+          <option value="accessory">Accessoire (100+)</option>
+          <option value="shoe">Chaussure (100+)</option>
+        </select>
+        <input id="newColor" type="color" value="#4f46e5" title="Teinte réaliste" />
+        <div class="form-row">
+          <button type="submit" class="btn btn-primary">Ajouter</button>
+          <button type="button" id="cancelAddBtn" class="btn">Annuler</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="favorites">
+      <div class="favorites-head">
+        <span>Tenues sauvegardées</span>
+        <span id="favBadge" class="pill">0</span>
+      </div>
+      <div id="favList" class="fav-list"></div>
+    </section>
   </div>
 
   <script>
-    // ILLUSTRATIONS SVG RÉTRO 90s INTÉGRÉES (BASIQUES)
-    const svgToUrl = (svg) => 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+    function shadeHex(hex, amount) {
+      const clean = hex.replace("#", "");
+      const num = parseInt(clean, 16);
+      const r = Math.min(255, Math.max(0, (num >> 16) + amount));
+      const g = Math.min(255, Math.max(0, ((num >> 8) & 0x00ff) + amount));
+      const b = Math.min(255, Math.max(0, (num & 0x0000ff) + amount));
+      return "#" + ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1);
+    }
 
-    const defaultWardrobe = {
-      accessories: [
+    function realisticSvg(kind, baseColor, idSuffix) {
+      const light = shadeHex(baseColor, 34);
+      const dark = shadeHex(baseColor, -38);
+      const gradId = `g_${kind}_${idSuffix}`;
+
+      if (kind === "top") {
+        return `<svg viewBox="0 0 120 100">
+          <defs>
+            <linearGradient id="${gradId}" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="${light}" />
+              <stop offset="55%" stop-color="${baseColor}" />
+              <stop offset="100%" stop-color="${dark}" />
+            </linearGradient>
+          </defs>
+          <path d="M40 16 C46 25, 74 25, 80 16 L98 25 L108 52 L92 58 L84 40 L84 86 L36 86 L36 40 L28 58 L12 52 L22 25 Z"
+            fill="url(#${gradId})" stroke="${dark}" stroke-width="1.5" stroke-linejoin="round" />
+          <path d="M44 21 Q60 32 76 21" fill="none" stroke="${dark}" stroke-width="1.6" opacity="0.55" />
+          <line x1="50" y1="36" x2="48" y2="82" stroke="${dark}" stroke-width="1.1" opacity="0.22" />
+          <line x1="70" y1="36" x2="72" y2="82" stroke="${dark}" stroke-width="1.1" opacity="0.22" />
+        </svg>`;
+      }
+
+      if (kind === "bottom") {
+        return `<svg viewBox="0 0 120 100">
+          <defs>
+            <linearGradient id="${gradId}" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="${light}" />
+              <stop offset="50%" stop-color="${baseColor}" />
+              <stop offset="100%" stop-color="${dark}" />
+            </linearGradient>
+          </defs>
+          <path d="M32 16 L88 16 L95 88 L64 88 L60 44 L56 88 L25 88 Z"
+            fill="url(#${gradId})" stroke="${dark}" stroke-width="1.5" stroke-linejoin="round" />
+          <rect x="32" y="16" width="56" height="8" rx="2" fill="${dark}" opacity="0.25" />
+          <line x1="60" y1="24" x2="60" y2="44" stroke="${dark}" stroke-width="1.4" opacity="0.5" />
+          <path d="M38 25 Q45 36 41 52" fill="none" stroke="${dark}" stroke-width="1.2" opacity="0.25" />
+          <path d="M82 25 Q75 36 79 52" fill="none" stroke="${dark}" stroke-width="1.2" opacity="0.25" />
+        </svg>`;
+      }
+
+      if (kind === "dress") {
+        return `<svg viewBox="0 0 120 100">
+          <defs>
+            <linearGradient id="${gradId}" x1="15%" y1="0%" x2="85%" y2="100%">
+              <stop offset="0%" stop-color="${light}" />
+              <stop offset="50%" stop-color="${baseColor}" />
+              <stop offset="100%" stop-color="${dark}" />
+            </linearGradient>
+          </defs>
+          <path d="M44 14 L48 34 L72 34 L76 14 L84 18 L78 38 L98 88 L22 88 L42 38 L36 18 Z"
+            fill="url(#${gradId})" stroke="${dark}" stroke-width="1.5" stroke-linejoin="round" />
+          <path d="M43 40 Q60 45 77 40" fill="none" stroke="${dark}" stroke-width="1.5" opacity="0.4" />
+          <path d="M48 44 Q42 66 36 86" fill="none" stroke="${dark}" stroke-width="1.2" opacity="0.25" />
+          <path d="M72 44 Q78 66 84 86" fill="none" stroke="${dark}" stroke-width="1.2" opacity="0.25" />
+        </svg>`;
+      }
+
+      if (kind === "shoe") {
+        return `<svg viewBox="0 0 120 100">
+          <defs>
+            <linearGradient id="${gradId}" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="${light}" />
+              <stop offset="60%" stop-color="${baseColor}" />
+              <stop offset="100%" stop-color="${dark}" />
+            </linearGradient>
+          </defs>
+          <path d="M22 62 L44 36 L60 50 L94 58 C99 60, 99 70, 93 71 L22 71 Z"
+            fill="url(#${gradId})" stroke="${dark}" stroke-width="1.5" stroke-linejoin="round" />
+          <rect x="20" y="70" width="78" height="7" rx="3.5" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2" />
+          <line x1="50" y1="45" x2="58" y2="54" stroke="#ffffff" stroke-width="2" stroke-linecap="round" opacity="0.7" />
+          <line x1="57" y1="49" x2="65" y2="57" stroke="#ffffff" stroke-width="2" stroke-linecap="round" opacity="0.7" />
+        </svg>`;
+      }
+
+      return `<svg viewBox="0 0 120 100">
+        <defs>
+          <linearGradient id="${gradId}" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="${light}" />
+            <stop offset="55%" stop-color="${baseColor}" />
+            <stop offset="100%" stop-color="${dark}" />
+          </linearGradient>
+        </defs>
+        <path d="M42 44 C42 22, 78 22, 78 44" fill="none" stroke="${dark}" stroke-width="3.2" stroke-linecap="round" />
+        <rect x="28" y="43" width="64" height="41" rx="10" fill="url(#${gradId})" stroke="${dark}" stroke-width="1.5" />
+        <rect x="52" y="54" width="16" height="10" rx="3" fill="#e2e8f0" stroke="${dark}" stroke-width="1.2" opacity="0.85" />
+      </svg>`;
+    }
+
+    const palette = [
+      "#8b95a5", "#d6c7b2", "#2f3542", "#c97b84", "#4f6d7a",
+      "#b5838d", "#6d8a74", "#d4a373", "#5c677d", "#a47148",
+      "#7f8fa6", "#c29b8a", "#3b4252", "#b07d62", "#6b705c",
+      "#9a8c98", "#4a4e69", "#c9ada7", "#3d5a80", "#8d99ae"
+    ];
+
+    const colors = [
+      "noir", "écru", "sable", "anthracite", "cognac", "bordeaux",
+      "marine", "taupe", "olive", "ivoire", "gris perle", "camel",
+      "moka", "ardoise", "champagne", "cacao", "sauge", "terre cuite",
+      "acier", "fauve"
+    ];
+
+    function generateHundred(cat, templates, shift = 0) {
+      const items = [];
+      for (let i = 0; i < 100; i++) {
+        const tpl = templates[i % templates.length];
+        const colName = colors[(i + shift) % colors.length];
+        const hex = palette[(i + shift) % palette.length];
+        const name = `${tpl} ${colName}`;
+        items.push({
+          name,
+          svg: realisticSvg(cat, hex, `${cat}_${i}`)
+        });
+      }
+      return items;
+    }
+
+    const topTemplates = [
+      "Pull en laine mérinos",
+      "T-shirt coton épais",
+      "Chemise en lin",
+      "Surchemise suédine",
+      "Maille côtelée",
+      "Cardigan boutonné",
+      "Sweat zippé molleton",
+      "Blouse fluide",
+      "Polo tricoté",
+      "Haut structuré en crêpe"
+    ];
+
+    const bottomTemplates = [
+      "Pantalon à pinces",
+      "Jean droit brut",
+      "Pantalon fluide",
+      "Jupe midi satinée",
+      "Pantalon cargo épuré",
+      "Chino coupe droite",
+      "Jupe crayon en laine",
+      "Pantalon taille haute",
+      "Short tailleur en lin",
+      "Jupe plissée longueur cheville"
+    ];
+
+    const dressTemplates = [
+      "Robe midi fluide satin",
+      "Robe chemise ceinturée",
+      "Robe fourreau en laine",
+      "Robe portefeuille en crêpe",
+      "Robe longue dos nu",
+      "Robe droite maille côtelée",
+      "Robe trapèze structurée",
+      "Robe nuisette fine",
+      "Robe manches longues",
+      "Robe évasée en lin"
+    ];
+
+    const accessoryTemplates = [
+      "Sac à main cuir grainé",
+      "Sac baguette cuir lisse",
+      "Ceinture boucle métal brossé",
+      "Lunettes solaires acétate",
+      "Cabas structuré toile et cuir",
+      "Écharpe légère cachemire",
+      "Sac bandoulière compact",
+      "Montre bracelet cuir",
+      "Foulard en soie",
+      "Sac seau cuir souple"
+    ];
+
+    const shoeTemplates = [
+      "Mocassins cuir lisse",
+      "Baskets minimalistes cuir",
+      "Bottines chelsea daim",
+      "Escarpins talon bloc cuir",
+      "Baskets running retro",
+      "Sandales lanières cuir",
+      "Derbies semelle crantée",
+      "Bottes hautes cuir",
+      "Ballerines brides cuir",
+      "Mules talon moyen cuir"
+    ];
+
+    const wardrobe = {
+      accessory: generateHundred("accessory", accessoryTemplates, 0),
+      top: generateHundred("top", topTemplates, 2),
+      bottom: generateHundred("bottom", bottomTemplates, 5),
+      dress: generateHundred("dress", dressTemplates, 8),
+      shoe: generateHundred("shoe", shoeTemplates, 11)
+    };
+
+    const state = {
+      index: {
+        accessory: 0,
+        top: 0,
+        bottom: 0,
+        dress: 0,
+        shoe: 0
+      },
+      dressVisible: false,
+      favorites: [
         {
-          name: "Casquette Basique",
+          id: 1,
+          title: "Look #1",
+          dressVisible: false,
+          indices: { accessory: 0, top: 0, bottom: 0, dress: 0, shoe: 0 }
+        }
+      ]
+    };
+
+    const dressToggleBtn = document.getElementById("dressToggleBtn");
+    const dressSlot = document.getElementById("dressSlot");
+    const addDrawer = document.getElementById("addDrawer");
+    const addForm = document.getElementById("addForm");
+    const favList = document.getElementById("favList");
+    const favBadge = document.getElementById("favBadge");
+    const totalCounter = document.getElementById("totalCounter");
+    const catSummary = document.getElementById("catSummary");
+
+    function renderSlot(cat) {
+      const arr = wardrobe[cat];
+      const idx = state.index[cat] % arr.length;
+      const item = arr[idx];
+      const stage = document.getElementById(`stage-${cat}`);
+      stage.innerHTML = `
+        ${item.svg}
+        <div class="piece-name" title="${item.name}">${item.name}</div>
+        <div class="piece-sub">${idx + 1} / ${arr.length}</div>
+      `;
+    }
+
+    function updateCounts() {
+      const t = wardrobe.top.length;
+      const b = wardrobe.bottom.length;
+      const d = wardrobe.dress.length;
+      const a = wardrobe.accessory.length;
+      const s = wardrobe.shoe.length;
+
+      totalCounter.textContent = `${t + b + d + a + s} pièces réalistes · Style moderne`;
+      catSummary.textContent = `H:${t} · B:${b} · R:${d} · A:${a} · C:${s}`;
+      if (!state.dressVisible) {
+        dressToggleBtn.textContent = `Robe · Afficher la section robe (${d} pièces)`;
+      } else {
+        dressToggleBtn.textContent = `Robe · Masquer la section robe (${d} pièces)`;
+      }
+    }
+
+    function renderAll() {
+      ["accessory", "top", "bottom", "dress", "shoe"].forEach(renderSlot);
+      updateCounts();
+    }
+
+    function shift(cat, dir) {
+      const len = wardrobe[cat].length;
+      state.index[cat] = (state.index[cat] + dir + len) % len;
+      renderSlot(cat);
+    }
+
+    function setDressVisible(visible) {
+      state.dressVisible = visible;
+      dressSlot.classList.toggle("hidden", !visible);
+      dressToggleBtn.classList.toggle("active", visible);
+      dressToggleBtn.setAttribute("aria-expanded", String(visible));
+      updateCounts();
+    }
+
+    function renderFavorites() {
+      favBadge.textContent = String(state.favorites.length);
+      favList.innerHTML = "";
+      state.favorites.forEach((fav) => {
+        const topItem = wardrobe.top[fav.indices.top % wardrobe.top.length].name;
+        const botItem = wardrobe.bottom[fav.indices.bottom % wardrobe.bottom.length].name;
+        const dressItem = wardrobe.dress[fav.indices.dress % wardrobe.dress.length].name;
+        const shoeItem = wardrobe.shoe[fav.indices.shoe % wardrobe.shoe.length].name;
+        const accItem = wardrobe.accessory[fav.indices.accessory % wardrobe.accessory.length].name;
+
+        const card = document.createElement("div");
+        card.className = "fav-card";
+
+        const text = document.createElement("div");
+        text.className = "fav-text";
+        text.innerHTML = `<strong>${fav.title}</strong> — ${topItem} + ${botItem}${
+          fav.dressVisible ? ` (${dressItem})` : ""
+        } · ${shoeItem} · ${accItem}`;
+        text.addEventListener("click", () => {
+          state.index = { ...fav.indices };
+          setDressVisible(Boolean(fav.dressVisible));
+          renderAll();
+        });
+
+        const del = document.createElement("button");
+        del.type = "button";
+        del.className = "remove-btn";
+        del.textContent = "×";
+        del.title = "Supprimer";
+        del.addEventListener("click", () => {
+          state.favorites = state.favorites.filter((item) => item.id !== fav.id);
+          renderFavorites();
+        });
+
+        card.append(text, del);
+        favList.appendChild(card);
+      });
+    }
+
+    document.querySelectorAll(".nav-arrow").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        shift(btn.dataset.cat, Number(btn.dataset.dir));
+      });
+    });
+
+    document.querySelectorAll(".slot").forEach((slot) => {
+      let startX = null;
+      slot.addEventListener("touchstart", (e) => {
+        startX = e.touches[0].clientX;
+      }, { passive: true });
+
+      slot.addEventListener("touchend", (e) => {
+        if (startX === null) return;
+        const dx = e.changedTouches[0].clientX - startX;
+        startX = null;
+        if (Math.abs(dx) > 36) {
+          shift(slot.dataset.cat, dx < 0 ? 1 : -1);
+        }
+      });
+    });
+
+    dressToggleBtn.addEventListener("click", () => {
+      setDressVisible(!state.dressVisible);
+    });
+
+    document.getElementById("randomBtn").addEventListener("click", () => {
+      ["accessory", "top", "bottom", "dress", "shoe"].forEach((cat) => {
+        state.index[cat] = Math.floor(Math.random() * wardrobe[cat].length);
+      });
+      renderAll();
+    });
+
+    document.getElementById("saveLookBtn").addEventListener("click", () => {
+      const next = state.favorites.length + 1;
+      state.favorites.unshift({
+        id: Date.now(),
+        title: `Look #${next}`,
+        dressVisible: state.dressVisible,
+        indices: { ...state.index }
+      });
+      renderFavorites();
+    });
+
+    document.getElementById("openAddBtn").addEventListener("click", () => {
+      addDrawer.classList.remove("hidden");
+      document.getElementById("newName").focus();
+    });
+
+    document.getElementById("cancelAddBtn").addEventListener("click", () => {
+      addDrawer.classList.add("hidden");
+      addForm.reset();
+    });
+
+    addForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = document.getElementById("newName").value.trim();
+      const cat = document.getElementById("newCat").value;
+      const color = document.getElementById("newColor").value;
+      if (!name) return;
+
+      const idx = wardrobe[cat].length;
+      wardrobe[cat].push({
+        name,
+        svg: realisticSvg(cat, color, `custom_${cat}_${idx}_${Date.now()}`)
+      });
+      state.index[cat] = idx;
+
+      if (cat === "dress") {
+        setDressVisible(true);
+      }
+
+      addDrawer.classList.add("hidden");
+      addForm.reset();
+      renderAll();
+    });
+
+    renderAll();
+    renderFavorites();
+  </script>
+</body>
+</html>
